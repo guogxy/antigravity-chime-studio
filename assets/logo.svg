@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="16" y1="14" x2="112" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="55%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="bell" x1="40" y1="30" x2="88" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded square badge with ~10% transparent outer padding -->
+  <rect x="13" y="13" width="102" height="102" rx="26" fill="url(#bg)"/>
+  <rect x="13.75" y="13.75" width="100.5" height="100.5" rx="25.25" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1.5"/>
+
+  <!-- Left & right soundwave arcs -->
+  <path d="M35 48C30.5 53 28.5 58.5 28.5 64C28.5 69.5 30.5 75 35 80" stroke="#A5F3FC" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M93 48C97.5 53 99.5 58.5 99.5 64C99.5 69.5 97.5 75 93 80" stroke="#A5F3FC" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M25.5 41C19.5 47.5 16.5 55.2 16.5 64C16.5 72.8 19.5 80.5 25.5 87" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M102.5 41C108.5 47.5 111.5 55.2 111.5 64C111.5 72.8 108.5 80.5 102.5 87" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Crisp notification bell -->
+  <path d="M64 31C52.4 31 44 39.8 44 51.2V65.5C44 69.6 42.3 73.5 39.4 76.2L37.6 77.8C36.4 78.9 37.2 81 38.9 81H89.1C90.8 81 91.6 78.9 90.4 77.8L88.6 76.2C85.7 73.5 84 69.6 84 65.5V51.2C84 39.8 75.6 31 64 31Z" fill="url(#bell)"/>
+  <circle cx="64" cy="28" r="4" fill="#FFFFFF"/>
+  <path d="M56.5 85.5C57.9 89.8 60.7 92.5 64 92.5C67.3 92.5 70.1 89.8 71.5 85.5H56.5Z" fill="#BAE6FD"/>
+</svg>

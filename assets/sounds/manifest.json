@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "sounds": [
+    {
+      "id": "crystal-chime",
+      "nameZh": "水晶风铃",
+      "nameEn": "Crystal Chime",
+      "category": "极简果味",
+      "description": "清透晶莹的现代风铃双和弦，适合任务完成",
+      "file": "crystal-chime.wav",
+      "durationSec": 0.85,
+      "sizeKb": 146.5
+    },
+    {
+      "id": "tri-tone",
+      "nameZh": "经典三全音",
+      "nameEn": "Tri-Tone",
+      "category": "热门经典",
+      "description": "致敬经典手机三全音的明亮三连跃升",
+      "file": "tri-tone.wav",
+      "durationSec": 0.72,
+      "sizeKb": 124.1
+    },
+    {
+      "id": "bubble-pop",
+      "nameZh": "泡泡波普",
+      "nameEn": "Bubble Pop",
+      "category": "热门社交",
+      "description": "清脆灵动的气泡弹跳声，适合弹出提问选项",
+      "file": "bubble-pop.wav",
+      "durationSec": 0.36,
+      "sizeKb": 62.1
+    },
+    {
+      "id": "slack-knock",
+      "nameZh": "轻快敲击",
+      "nameEn": "Workspace Knock",
+      "category": "办公效率",
+      "description": "温暖木质三连轻敲，柔和不打扰",
+      "file": "slack-knock.wav",
+      "durationSec": 0.55,
+      "sizeKb": 94.8
+    },
+    {
+      "id": "discord-ping",
+      "nameZh": "开黑叮咚",
+      "nameEn": "Chat Ping",
+      "category": "热门社交",
+      "description": "清爽饱满的双音跃升提示，辨识度极高",
+      "file": "discord-ping.wav",
+      "durationSec": 0.48,
+      "sizeKb": 82.7
+    },
+    {
+      "id": "wechat-drop",
+      "nameZh": "清脆水滴",
+      "nameEn": "Water Drop",
+      "category": "热门社交",
+      "description": "清亮通透的水滴落音与微弱余韵",
+      "file": "wechat-drop.wav",
+      "durationSec": 0.42,
+      "sizeKb": 72.4
+    },
+    {
+      "id": "coin-collect",
+      "nameZh": "复古金币",
+      "nameEn": "Retro Coin",
+      "category": "热门游戏",
+      "description": "经典 8-bit 像素游戏吃金币双音",
+      "file": "coin-collect.wav",
+      "durationSec": 0.52,
+      "sizeKb": 89.6
+    },
+    {
+      "id": "level-up",
+      "nameZh": "任务升级",
+      "nameEn": "Level Up",
+      "category": "热门游戏",
+      "description": "RPG 升级胜利短琶音，任务交付成就感拉满",
+      "file": "level-up.wav",
+      "durationSec": 0.78,
+      "sizeKb": 134.4
+    },
+    {
+      "id": "zelda-chime",
+      "nameZh": "秘宝发现",
+      "nameEn": "Secret Chime",
+      "category": "热门游戏",
+      "description": "奇幻钟琴四音上行短调，充满探索惊喜感",
+      "file": "zelda-chime.wav",
+      "durationSec": 0.95,
+      "sizeKb": 163.7
+    },
+    {
+      "id": "cyber-pulse",
+      "nameZh": "赛博脉冲",
+      "nameEn": "Cyber Pulse",
+      "category": "科技未来",
+      "description": "FM 合成器未来感科技确认双脉冲",
+      "file": "cyber-pulse.wav",
+      "durationSec": 0.56,
+      "sizeKb": 96.5
+    },
+    {
+      "id": "lofi-chord",
+      "nameZh": "Lo-Fi 电钢",
+      "nameEn": "Lo-Fi Rhodes",
+      "category": "氛围专注",
+      "description": "温暖松弛的电钢琴 Maj7 分解和弦",
+      "file": "lofi-chord.wav",
+      "durationSec": 1.05,
+      "sizeKb": 180.9
+    },
+    {
+      "id": "zen-bowl",
+      "nameZh": "禅意颂钵",
+      "nameEn": "Zen Bowl",
+      "category": "氛围专注",
+      "description": "空灵治愈的颂钵泛音，长时间写代码不刺耳",
+      "file": "zen-bowl.wav",
+      "durationSec": 1.25,
+      "sizeKb": 215.4
+    },
+    {
+      "id": "marimba-ding",
+      "nameZh": "木琴叮当",
+      "nameEn": "Marimba Ding",
+      "category": "办公效率",
+      "description": "温和圆润的红木马林巴双音",
+      "file": "marimba-ding.wav",
+      "durationSec": 0.55,
+      "sizeKb": 94.8
+    },
+    {
+      "id": "mech-click",
+      "nameZh": "机械轴轻响",
+      "nameEn": "Mech Click",
+      "category": "极客手感",
+      "description": "清脆利落的 Hi-Fi 机械轴双段确认音",
+      "file": "mech-click.wav",
+      "durationSec": 0.24,
+      "sizeKb": 41.4
+    },
+    {
+      "id": "radar-ping",
+      "nameZh": "声呐雷达",
+      "nameEn": "Radar Ping",
+      "category": "审批警示",
+      "description": "干净醒目的声呐探测波，适合命令/等待确认",
+      "file": "radar-ping.wav",
+      "durationSec": 0.82,
+      "sizeKb": 141.3
+    },
+    {
+      "id": "soft-alert",
+      "nameZh": "柔和警示",
+      "nameEn": "Soft Alert",
+      "category": "错误提醒",
+      "description": "低沉温和的双降音，用于错误与中断提醒",
+      "file": "soft-alert.wav",
+      "durationSec": 0.58,
+      "sizeKb": 100.0
+    }
+  ]
+}
