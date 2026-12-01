@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Automated verification suite for Chime Studio plugin."""
+"""Automated verification suite for Chime Studio plugin (including 9-language i18n)."""
 
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 
 import chime  # noqa: E402
 import chime_core  # noqa: E402
+import i18n  # noqa: E402
 
 
 class TestPluginManifestAndStructure(unittest.TestCase):
@@ -86,6 +87,39 @@ class TestPluginManifestAndStructure(unittest.TestCase):
                 resolved = chime_core.resolve_sound_spec(snd)
                 self.assertIsNotNone(resolved, f"Preset {pid}.{ev_key} -> {snd} did not resolve")
 
+    def test_nine_language_i18n_parity_and_readmes(self) -> None:
+        expected_langs = ("zh", "en", "fr", "it", "es", "de", "ru", "ja", "ko")
+        self.assertEqual(i18n.SUPPORTED_LANGS, expected_langs)
+
+        base_keys = set(i18n.UI_STRINGS["en"].keys())
+        for lang in expected_langs:
+            self.assertEqual(set(i18n.UI_STRINGS[lang].keys()), base_keys, f"UI keys mismatch for {lang}")
+            for ev in chime_core.EVENT_META:
+                self.assertIn(lang, i18n.EVENT_NAMES[ev])
+            for pid in chime_core.PRESETS:
+                self.assertIn(lang, i18n.PRESET_LABELS[pid])
+            for snd in chime_core.load_builtin_manifest():
+                self.assertIn(lang, i18n.SOUND_I18N[snd["id"]])
+
+        readme_files = [
+            ROOT / "README.md",
+            ROOT / "docs" / "README.zh-CN.md",
+            ROOT / "docs" / "README.fr.md",
+            ROOT / "docs" / "README.it.md",
+            ROOT / "docs" / "README.es.md",
+            ROOT / "docs" / "README.de.md",
+            ROOT / "docs" / "README.ru.md",
+            ROOT / "docs" / "README.ja.md",
+            ROOT / "docs" / "README.ko.md",
+        ]
+        for rf in readme_files:
+            self.assertTrue(rf.is_file(), f"Missing localized README: {rf}")
+            content = rf.read_text(encoding="utf-8")
+            # Verify every relative href target in the top language switcher exists
+            for href in re.findall(r'href="([^"]+\.md)"', content):
+                target = (rf.parent / href).resolve()
+                self.assertTrue(target.is_file(), f"Broken link {href} in {rf}")
+
 
 class TestCliAndHookRunner(unittest.TestCase):
     def setUp(self) -> None:
@@ -112,15 +146,23 @@ class TestCliAndHookRunner(unittest.TestCase):
             check=False,
         )
 
-    def test_cli_set_preset_import_and_volume(self) -> None:
-        self.assertEqual(chime.main(["status"]), 0)
-        self.assertEqual(chime.main(["list"]), 0)
-        self.assertEqual(chime.main(["presets"]), 0)
+    def test_cli_multilingual_and_operations(self) -> None:
+        for lang in i18n.SUPPORTED_LANGS:
+            self.assertEqual(chime.main(["--lang", lang, "status"]), 0)
+            self.assertEqual(chime.main(["--lang", lang, "list"]), 0)
+            self.assertEqual(chime.main(["--lang", lang, "presets"]), 0)
 
-        # Switch using Chinese alias
-        self.assertEqual(chime.main(["set", "ask_question", "复古金币", "--enable"]), 0)
-        cfg = chime_core.load_config()
-        self.assertEqual(cfg["events"]["ask_question"]["sound"], "coin-collect")
+        # Persistent language switch + localized alias lookup (Japanese/French/Chinese)
+        self.assertEqual(chime.main(["lang", "ja"]), 0)
+        self.assertEqual(chime_core.load_config()["language"], "ja")
+        self.assertEqual(chime.main(["set", "ask_question", "レトロコイン", "--enable"]), 0)
+        self.assertEqual(chime_core.load_config()["events"]["ask_question"]["sound"], "coin-collect")
+
+        self.assertEqual(chime.main(["set", "task_complete", "Bol Zen"]), 0)
+        self.assertEqual(chime_core.load_config()["events"]["task_complete"]["sound"], "zen-bowl")
+
+        self.assertEqual(chime.main(["lang", "auto"]), 0)
+        self.assertEqual(chime_core.load_config()["language"], "auto")
 
         # Apply preset
         self.assertEqual(chime.main(["preset", "cyber-neon"]), 0)

@@ -1,153 +1,153 @@
-# Chime Studio — Antigravity 自定义提示音插件
-
 <p align="center">
   <img src="assets/logo.svg" alt="Chime Studio Logo" width="96" height="96" />
 </p>
 
-**Chime Studio** 是一款零依赖的 [Google Antigravity](https://antigravity.google) 插件（支持 Antigravity App、CLI 与 IDE）。它为 Agent 的**弹出提问选项、任务完成、报错中断、终端命令执行前、新会话开始**等节点提供可自由替换与自定义的提示音——**即使你正停留在当前对话页面、或未开启系统通知弹窗，也能精准响铃**。
+<h1 align="center">Chime Studio</h1>
+
+<p align="center">
+  <strong>Customizable notification chimes &amp; popular sound effects for Google Antigravity</strong>
+</p>
+
+<p align="center">
+  <strong>English</strong> ·
+  <a href="docs/README.zh-CN.md">简体中文</a> ·
+  <a href="docs/README.fr.md">Français</a> ·
+  <a href="docs/README.it.md">Italiano</a> ·
+  <a href="docs/README.es.md">Español</a> ·
+  <a href="docs/README.de.md">Deutsch</a> ·
+  <a href="docs/README.ru.md">Русский</a> ·
+  <a href="docs/README.ja.md">日本語</a> ·
+  <a href="docs/README.ko.md">한국어</a>
+</p>
 
 ---
 
-## 核心特性
+## Why Chime Studio?
 
-- **开箱即用的 16 款热门音效**：全部 44.1 kHz 立体声无版权原创合成 WAV（总计仅 1.8 MB），涵盖果味风铃、经典三全音、泡泡波普、开黑叮咚、清脆水滴、复古金币、RPG 升级、秘宝发现、赛博脉冲、Lo-Fi 电钢、禅意颂钵、机械轴轻响、声呐雷达等。
-- **6 套一键主题包**：`apple-clean`（果味极简）、`retro-arcade`（复古游戏机）、`social-hot`（热门社交风）、`cyber-neon`（赛博科技感）、`zen-focus`（禅意专注）、`macos-native`（macOS 系统原声）。
-- **完全自定义音频**：支持导入任意本地 `.mp3` / `.wav` / `.m4a` / `.aiff` / `.aac` / `.flac` / `.ogg` / `.caf` 文件，也支持直接调用全部 macOS 系统音效（`sys:Glass`、`sys:Ping` 等）。
-- **对话直接管理（内置 `/chime-studio` Skill）**：无需手改 JSON，在 Antigravity 里直接说“把完成音换成复古金币”“试听热门游戏音效”“导入桌面的 ding.mp3 替换提问提示音”即可完成设置。
-- **零依赖 & 零阻塞**：仅依赖 Python 3 标准库；Hook 采用非阻塞后台播放 + 防抖冷却（默认 300ms），不拖慢 Agent 执行，手动取消任务时自动保持静默；所有个人配置与自定义音频持久化存放在 `$PLUGIN_DATA`，升级插件不会丢失。
+Ever leave your AI agent running in Antigravity, glance away for a minute—or even keep the chat open—and realize it has been sitting there waiting for you to pick an option or finished 5 minutes ago with **zero sound**? And even when native alerts play, you can't swap the chime.
+
+**Chime Studio** fixes that with a zero-dependency Antigravity plugin (works on **Antigravity App**, **CLI**, and **IDE**):
+
+- **Always audible when you want it**: Plays via lifecycle hooks whenever a question prompt pops up, a task finishes, or an error hits—even if the conversation window is already in front of you.
+- **16 built-in popular sound effects**: Studio-clean, royalty-free 44.1 kHz stereo WAV chimes (1.8 MB total)—Apple-style crystal chime, classic tri-tone, bubble pop, chat ping, water drop, workspace knock, 8-bit coin, RPG level-up, secret discovery chime, cyber pulse, Lo-Fi Rhodes, Zen singing bowl, marimba, mechanical key click, sonar radar, and soft alert.
+- **6 one-click sound themes**: `apple-clean`, `retro-arcade`, `social-hot`, `cyber-neon`, `zen-focus`, and `macos-native`.
+- **100% custom audio support**: Import any local `.mp3`, `.wav`, `.m4a`, `.aiff`, `.aac`, `.flac`, `.ogg`, or `.caf` file, or pick any native macOS system sound (`sys:Glass`, `sys:Ping`, etc.).
+- **9 languages built in**: Both documentation and CLI support English, 简体中文, Français, Italiano, Español, Deutsch, Русский, 日本語, and 한국어.
+- **Zero dependencies & zero lag**: Pure Python 3 standard library, non-blocking background playback, 300ms cooldown debounce, silent on manual cancel (`USER_CANCELED`), and persistent settings stored safely in `$PLUGIN_DATA`.
 
 ---
 
-## 快速安装
+## Quick Install & Download
 
-### 方式一：一键脚本安装（推荐，适用于 Antigravity App / IDE / CLI）
+### Option 1: One-Line Install (Recommended — macOS / Linux)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/guogxy/antigravity-chime-studio/main/install.sh | bash
 ```
 
-### 方式二：使用 Antigravity CLI（`agy`）
+### Option 2: Install via Antigravity CLI (`agy`)
 
 ```bash
 git clone https://github.com/guogxy/antigravity-chime-studio.git
 agy plugin install ./antigravity-chime-studio
 ```
 
-### 方式三：手动克隆到本地插件目录
+### Option 3: Manual Clone into Antigravity Plugins Folder
 
 ```bash
 git clone https://github.com/guogxy/antigravity-chime-studio.git ~/.gemini/config/plugins/chime-studio
 ```
 
-> 安装后 Antigravity 会自动发现并加载插件（可在侧边栏 **Customizations → Plugins** 中随时开关）。如果此前在 `~/.gemini/config/hooks.json` 里手动配置过提示音 Hook，建议删除旧配置以避免响两声。
+> Antigravity discovers the plugin automatically (manage it anytime in **Customizations → Plugins**). If you previously added manual sound hooks in `~/.gemini/config/hooks.json`, remove them to avoid double chimes.
 
 ---
 
-## 支持的提醒事件
+## Supported Events
 
-| 事件名 (`event`) | 中文说明 | 触发 Hook | 默认状态 | 默认音效 |
+| Event (`event`) | Trigger | Lifecycle Hook | Default | Default Chime |
 | :--- | :--- | :--- | :---: | :--- |
-| `ask_question` | 弹出提问选项 | `PreToolUse (ask_question)` | **开启** | `bubble-pop`（泡泡波普） |
-| `task_complete` | 本轮任务正常完成 | `Stop`（自动忽略手动取消） | **开启** | `crystal-chime`（水晶风铃） |
-| `task_error` | 任务报错 / 达到上限中断 | `Stop`（错误或上限终止） | **开启** | `soft-alert`（柔和警示） |
-| `command_run` | 执行终端命令前 | `PreToolUse (run_command)` | 关闭 | `radar-ping`（声呐雷达） |
-| `session_start` | 新对话开始 | `SessionStart` | 关闭 | `marimba-ding`（木琴叮当） |
+| `ask_question` | Interactive question options appear | `PreToolUse (ask_question)` | **ON** | `bubble-pop` |
+| `task_complete` | Agent finishes a turn normally | `Stop` (skips `USER_CANCELED`) | **ON** | `crystal-chime` |
+| `task_error` | Turn stops due to error / limit | `Stop` (error / budget limit) | **ON** | `soft-alert` |
+| `command_run` | Before a terminal command runs | `PreToolUse (run_command)` | OFF | `radar-ping` |
+| `session_start` | New conversation initialized | `SessionStart` | OFF | `marimba-ding` |
 
-> 提示：若你的权限策略设为每次执行命令都审批，可以开启 `command_run` 作为命令审批前提醒音。
+> Tip: If your permission policy prompts before shell commands, enable `command_run` (`enable command_run`) for an instant chime right before commands wait on you.
 
 ---
 
-## 16 款内置热门音效
+## 16 Built-in Popular Sounds
 
-| 音效 ID | 中文名 | 分类 | 简介 |
+| Sound ID | Name | Category | Description |
 | :--- | :--- | :--- | :--- |
-| `crystal-chime` | 水晶风铃 | 极简果味 | 清透晶莹的现代风铃双和弦，适合任务完成 |
-| `tri-tone` | 经典三全音 | 热门经典 | 致敬经典手机三全音的明亮三连跃升 |
-| `bubble-pop` | 泡泡波普 | 热门社交 | 清脆灵动的气泡弹跳声，适合弹出提问选项 |
-| `slack-knock` | 轻快敲击 | 办公效率 | 温暖木质三连轻敲，柔和不打扰 |
-| `discord-ping` | 开黑叮咚 | 热门社交 | 清爽饱满的双音跃升提示，辨识度极高 |
-| `wechat-drop` | 清脆水滴 | 热门社交 | 清亮通透的水滴落音与微弱余韵 |
-| `coin-collect` | 复古金币 | 热门游戏 | 经典 8-bit 像素游戏吃金币双音 |
-| `level-up` | 任务升级 | 热门游戏 | RPG 升级胜利短琶音，交付成就感拉满 |
-| `zelda-chime` | 秘宝发现 | 热门游戏 | 奇幻钟琴四音上行短调，充满探索惊喜感 |
-| `cyber-pulse` | 赛博脉冲 | 科技未来 | FM 合成器未来感科技确认双脉冲 |
-| `lofi-chord` | Lo-Fi 电钢 | 氛围专注 | 温暖松弛的电钢琴 Maj7 分解和弦 |
-| `zen-bowl` | 禅意颂钵 | 氛围专注 | 空灵治愈的颂钵泛音，久听不刺耳 |
-| `marimba-ding` | 木琴叮当 | 办公效率 | 温和圆润的红木马林巴双音 |
-| `mech-click` | 机械轴轻响 | 极客手感 | 清脆利落的 Hi-Fi 机械轴双段确认音 |
-| `radar-ping` | 声呐雷达 | 审批警示 | 干净醒目的声呐探测波，适合命令/等待确认 |
-| `soft-alert` | 柔和警示 | 错误提醒 | 低沉温和的双降音，用于错误与中断提醒 |
+| `crystal-chime` | Crystal Chime | Minimal | Luminous two-step glass chime for task completion |
+| `tri-tone` | Classic Tri-Tone | Classic | Bright three-note ascending notification chime |
+| `bubble-pop` | Bubble Pop | Social | Crisp playful upward bubble pop for question prompts |
+| `slack-knock` | Workspace Knock | Office | Warm woody triple tap, gentle and clear |
+| `discord-ping` | Chat Ping | Social | Punchy two-tone upward ping with high clarity |
+| `wechat-drop` | Water Drop | Social | Clean upward water droplet with subtle shimmer |
+| `coin-collect` | Retro Coin | Gaming | Classic 8-bit pixel arcade coin pickup (B5→E6) |
+| `level-up` | Level Up | Gaming | Uplifting RPG victory arpeggio for finished tasks |
+| `zelda-chime` | Secret Chime | Gaming | Magical fantasy harp-celesta discovery motif |
+| `cyber-pulse` | Cyber Pulse | Sci-Fi | Futuristic FM synth dual confirmation pulse |
+| `lofi-chord` | Lo-Fi Rhodes | Focus | Warm rolled electric piano Maj7 chord |
+| `zen-bowl` | Zen Bowl | Focus | Airy Tibetan singing bowl overtones for deep focus |
+| `marimba-ding` | Marimba Ding | Office | Smooth, rounded rosewood marimba duet |
+| `mech-click` | Mech Click | Tactile | Crisp thocky mechanical key switch confirmation |
+| `radar-ping` | Radar Ping | Alert | Clean sonar ping with subtle echo for approvals |
+| `soft-alert` | Soft Alert | Error | Gentle descending minor third for errors |
 
-*(在 macOS 上还自动支持全部系统音效：`sys:Glass`、`sys:Ping`、`sys:Hero`、`sys:Pop`、`sys:Submarine`、`sys:Tink` 等。)*
+*(macOS users also get automatic access to all native system chimes: `sys:Glass`, `sys:Ping`, `sys:Hero`, `sys:Pop`, `sys:Submarine`, `sys:Tink`, etc.)*
 
 ---
 
-## 使用方式
+## How to Use
 
-### 1. 在 Antigravity 对话中直接说（调用 `/chime-studio`）
+### 1. Manage Directly in Antigravity Chat (`/chime-studio`)
 
-- “查看当前 Chime Studio 提示音配置”
-- “试听一下热门游戏分类的所有音效”
-- “一键切换到复古游戏机主题并试听”
-- “把弹出提问选项的提示音换成 `discord-ping`”
-- “导入 `~/Desktop/my-alert.mp3` 作为任务完成提示音”
-- “把提示音音量调到 60%，并开启终端命令前提醒”
+Just ask your agent in any language:
+- *"Show my Chime Studio status and preview all gaming chimes"*
+- *"Switch to the retro-arcade theme and test it"*
+- *"Replace the question prompt chime with discord-ping"*
+- *"Import ~/Desktop/ding.mp3 and bind it to task completion"*
+- *"Set volume to 60% and enable sound before terminal commands"*
 
-### 2. 命令行管理（`scripts/chime.py`）
+### 2. Command Line (`scripts/chime.py`)
 
 ```bash
 CHIME=~/.gemini/config/plugins/chime-studio/scripts/chime.py
 
-# 查看状态与当前配置
-python3 "$CHIME" status
-
-# 列出全部内置热门音效、自定义音效和系统音效
-python3 "$CHIME" list
-
-# 试听单个音效（支持 ID 或中文名）或按分类连续试听
-python3 "$CHIME" preview level-up
-python3 "$CHIME" preview 复古金币
-python3 "$CHIME" preview-all --category 热门游戏
-
-# 替换指定事件提示音（--test 立即试听）
-python3 "$CHIME" set ask_question discord-ping --enable --test
-python3 "$CHIME" set task_complete level-up --test
-
-# 一键切换热门主题包
-python3 "$CHIME" presets
-python3 "$CHIME" preset retro-arcade --test
-
-# 导入自定义音频并绑定到指定事件
-python3 "$CHIME" import ~/Music/ding.mp3 --name my-ding --bind task_complete --test
-
-# 调整全局音量或单事件音量（0-100 或 0.0-1.0）
-python3 "$CHIME" volume 70
-python3 "$CHIME" volume 45 --event command_run
-
-# 开启 / 关闭事件，或全局静音 / 恢复
-python3 "$CHIME" enable command_run
-python3 "$CHIME" disable task_error
-python3 "$CHIME" mute
-python3 "$CHIME" unmute
+python3 "$CHIME" status                                          # View current config
+python3 "$CHIME" list                                            # List all built-in, custom & system sounds
+python3 "$CHIME" preview level-up                                # Preview a sound
+python3 "$CHIME" preview-all --category Gaming                   # Preview a whole category
+python3 "$CHIME" set ask_question discord-ping --enable --test   # Replace a sound
+python3 "$CHIME" set all crystal-chime --test                    # Replace all notification sounds at once
+python3 "$CHIME" preset retro-arcade --test                      # Apply a 1-click theme
+python3 "$CHIME" import ~/Music/ding.mp3 --name ding --bind all --test  # Import custom audio & replace all alerts
+python3 "$CHIME" volume 70                                       # Global volume (0-100 or 0.0-1.0)
+python3 "$CHIME" volume 45 --event command_run                   # Per-event volume
+python3 "$CHIME" enable command_run                              # Enable an event
+python3 "$CHIME" disable task_error                              # Disable an event
+python3 "$CHIME" lang en                                         # Switch CLI language (zh/en/fr/it/es/de/ru/ja/ko/auto)
+python3 "$CHIME" mute / unmute                                   # Global mute toggle
 ```
 
 ---
 
-## 跨平台播放支持
+## Cross-Platform Playback
 
-- **macOS**：原生 `afplay`（支持音量控制与全部常见音频格式）
-- **Linux**：自动检测 `paplay` / `pw-play` / `ffplay` / `mpv` / `aplay`
-- **Windows**：自动调用 PowerShell `MediaPlayer` / `SoundPlayer`
+- **macOS**: Native `afplay` (supports volume and all standard audio formats)
+- **Linux**: Auto-detects `paplay`, `pw-play`, `ffplay`, `mpv`, or `aplay`
+- **Windows**: PowerShell `MediaPlayer` / `SoundPlayer`
 
----
-
-## 卸载
+## Uninstall
 
 ```bash
-# 仅卸载插件（保留自定义音效和个人配置）
+# Remove plugin only (keeps your custom audio files & settings)
 bash uninstall.sh
 
-# 彻底卸载并清除自定义音效与配置
+# Remove plugin and purge custom audio & settings
 bash uninstall.sh --purge
 ```
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Core sound catalog, persistent config, presets, and playback engine for Chime Studio."""
+"""Core sound catalog, persistent config, presets, 9-language i18n, and playback engine."""
 
 from __future__ import annotations
 
@@ -10,10 +10,19 @@ import platform
 import re
 import shutil
 import subprocess
-import sys
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+from i18n import (
+    SUPPORTED_LANGS,
+    all_sound_aliases,
+    event_label,
+    normalize_lang_code,
+    preset_info,
+    resolve_lang,
+    sound_info,
+)
 
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 SOUNDS_DIR = PLUGIN_ROOT / "assets" / "sounds"
@@ -126,6 +135,7 @@ PRESETS: Dict[str, Dict[str, Any]] = {
 DEFAULT_CONFIG: Dict[str, Any] = {
     "version": 1,
     "enabled": True,
+    "language": "auto",
     "volume": 0.8,
     "cooldownMs": 300,
     "ignoreUserCanceled": True,
@@ -141,7 +151,6 @@ DEFAULT_CONFIG: Dict[str, Any] = {
 
 
 def resolve_data_dir() -> Path:
-    """Resolve persistent writable data directory shared by hooks and CLI/Skill."""
     explicit = os.environ.get("CHIME_STUDIO_DATA_DIR", "").strip()
     if explicit:
         return Path(explicit).expanduser()
@@ -150,7 +159,6 @@ def resolve_data_dir() -> Path:
     if plugin_data:
         return Path(plugin_data).expanduser()
 
-    # Align with Antigravity App's standard plugin_data/<plugin-dir-name> location.
     dir_name = PLUGIN_ROOT.name
     if dir_name in ("antigravity-chime-studio", "chime-studio"):
         dir_name = "chime-studio"
@@ -158,7 +166,6 @@ def resolve_data_dir() -> Path:
 
 
 def get_fallback_data_dirs(primary: Path) -> List[Path]:
-    """Fallback config locations when hook runs under CLI/IDE vs App."""
     candidates = [
         Path.home() / ".gemini" / "antigravity" / "plugin_data" / "chime-studio",
         Path.home() / ".gemini" / "antigravity" / "plugin_data" / PLUGIN_ROOT.name,
@@ -182,9 +189,14 @@ def _deep_merge_config(raw: Dict[str, Any]) -> Dict[str, Any]:
     cfg = copy.deepcopy(DEFAULT_CONFIG)
     if not isinstance(raw, dict):
         return cfg
-    for key in ("enabled", "volume", "cooldownMs", "ignoreUserCanceled", "activePreset"):
+    for key in ("enabled", "language", "volume", "cooldownMs", "ignoreUserCanceled", "activePreset"):
         if key in raw:
             cfg[key] = raw[key]
+    raw_lang = cfg.get("language")
+    if raw_lang != "auto":
+        norm = normalize_lang_code(str(raw_lang) if raw_lang else None)
+        cfg["language"] = norm if norm else "auto"
+
     raw_events = raw.get("events")
     if isinstance(raw_events, dict):
         for ev_name, default_ev in cfg["events"].items():
@@ -198,7 +210,6 @@ def _deep_merge_config(raw: Dict[str, Any]) -> Dict[str, Any]:
                 if "volume" in user_ev:
                     merged["volume"] = user_ev["volume"]
                 cfg["events"][ev_name] = merged
-    # Clamp numeric ranges safely
     try:
         cfg["volume"] = max(0.0, min(1.0, float(cfg["volume"])))
     except (TypeError, ValueError):
@@ -292,21 +303,20 @@ def list_custom_sounds(data_dir: Optional[Path] = None) -> List[Dict[str, Any]]:
 
 
 def sanitize_sound_slug(name: str) -> str:
-    slug = re.sub(r"[^a-zA-Z0-9_\-\u4e00-\u9fff]+", "-", name.strip()).strip("-")
+    slug = re.sub(r"[^a-zA-Z0-9_\-\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af\u0400-\u04ff]+", "-", name.strip()).strip("-")
     if not slug:
         slug = "custom-sound"
     return slug[:64]
 
 
 def resolve_sound_spec(sound_spec: str, data_dir: Optional[Path] = None) -> Optional[Path]:
-    """Resolve a sound identifier, Chinese/English alias, sys:<name>, custom:<name>, or file path."""
+    """Resolve a sound ID, any 9-language alias, sys:<name>, custom:<name>, or file path."""
     if not sound_spec or not isinstance(sound_spec, str):
         return None
     spec = sound_spec.strip()
     if not spec:
         return None
 
-    # 1. Explicit custom:<name>
     if spec.startswith("custom:"):
         target = spec[len("custom:") :].strip().lower()
         for item in list_custom_sounds(data_dir):
@@ -316,7 +326,6 @@ def resolve_sound_spec(sound_spec: str, data_dir: Optional[Path] = None) -> Opti
                     return p
         return None
 
-    # 2. Explicit sys:<name> (macOS system sounds)
     if spec.startswith("sys:"):
         target = spec[len("sys:") :].strip().lower()
         for item in list_macos_system_sounds():
@@ -326,31 +335,26 @@ def resolve_sound_spec(sound_spec: str, data_dir: Optional[Path] = None) -> Opti
                     return p
         return None
 
-    # 3. Direct filesystem path (absolute, ~/, or relative existing audio file)
     if "/" in spec or "\\" in spec or spec.startswith("~"):
         p = Path(spec).expanduser()
         if p.is_file() and p.suffix.lower() in SUPPORTED_AUDIO_EXTS:
             return p
         return None
 
-    # 4. Built-in popular sound by ID, Chinese name, or English name
     lowered = spec.lower()
     for entry in load_builtin_manifest():
-        if (
-            entry["id"].lower() == lowered
-            or entry.get("nameZh", "").lower() == lowered
-            or entry.get("nameEn", "").lower() == lowered
-        ):
+        aliases = set(all_sound_aliases(entry["id"]))
+        aliases.add(entry.get("nameZh", "").lower())
+        aliases.add(entry.get("nameEn", "").lower())
+        if lowered in aliases:
             p = SOUNDS_DIR / entry["file"]
             if p.is_file():
                 return p
 
-    # 5. Direct filename under bundled sounds dir
     direct_bundled = SOUNDS_DIR / f"{spec}.wav"
     if direct_bundled.is_file():
         return direct_bundled
 
-    # 6. Fallback match against custom sounds or macOS system sounds without prefix
     for item in list_custom_sounds(data_dir):
         if item["name"].lower() == lowered:
             return Path(item["path"])
@@ -362,7 +366,6 @@ def resolve_sound_spec(sound_spec: str, data_dir: Optional[Path] = None) -> Opti
 
 
 def canonicalize_sound_spec(sound_spec: str, data_dir: Optional[Path] = None) -> Optional[str]:
-    """Normalize a user-provided sound name/alias into its canonical stored identifier."""
     spec = sound_spec.strip()
     if not spec:
         return None
@@ -374,11 +377,10 @@ def canonicalize_sound_spec(sound_spec: str, data_dir: Optional[Path] = None) ->
 
     lowered = spec.lower()
     for entry in load_builtin_manifest():
-        if (
-            entry["id"].lower() == lowered
-            or entry.get("nameZh", "").lower() == lowered
-            or entry.get("nameEn", "").lower() == lowered
-        ):
+        aliases = set(all_sound_aliases(entry["id"]))
+        aliases.add(entry.get("nameZh", "").lower())
+        aliases.add(entry.get("nameEn", "").lower())
+        if lowered in aliases:
             return str(entry["id"])
     for item in list_custom_sounds(data_dir):
         if item["name"].lower() == lowered:
@@ -394,19 +396,17 @@ def import_custom_sound(
     name: Optional[str] = None,
     data_dir: Optional[Path] = None,
 ) -> Tuple[str, Path]:
-    """Copy a user audio file into persistent custom_sounds/ directory."""
     src = Path(source_path).expanduser().resolve()
     if not src.is_file():
-        raise FileNotFoundError(f"找不到音频文件: {src}")
+        raise FileNotFoundError(f"Audio file not found: {src}")
     ext = src.suffix.lower()
     if ext not in SUPPORTED_AUDIO_EXTS:
         supported = ", ".join(sorted(SUPPORTED_AUDIO_EXTS))
-        raise ValueError(f"不支持的音频格式 '{ext}'，支持格式: {supported}")
+        raise ValueError(f"Unsupported audio format '{ext}'. Supported: {supported}")
 
     slug = sanitize_sound_slug(name or src.stem)
     dest_dir = custom_sounds_dir(data_dir)
     dest_dir.mkdir(parents=True, exist_ok=True)
-    # Remove any previous file with the same slug but different extension
     for existing in dest_dir.glob(f"{slug}.*"):
         if existing.is_file():
             existing.unlink()
@@ -421,16 +421,15 @@ def remove_custom_sound(name_or_id: str, data_dir: Optional[Path] = None) -> Pat
         target = target[len("custom:") :]
     cdir = custom_sounds_dir(data_dir)
     if not cdir.is_dir():
-        raise FileNotFoundError(f"未找到自定义音效: {name_or_id}")
+        raise FileNotFoundError(f"Custom sound not found: {name_or_id}")
     for p in cdir.iterdir():
         if p.is_file() and (p.stem.lower() == target.lower() or p.name.lower() == target.lower()):
             p.unlink()
             return p
-    raise FileNotFoundError(f"未找到自定义音效: {name_or_id}")
+    raise FileNotFoundError(f"Custom sound not found: {name_or_id}")
 
 
 def check_and_update_cooldown(cooldown_ms: int, data_dir: Optional[Path] = None) -> bool:
-    """Return True if playback is allowed (outside cooldown window), updating timestamp."""
     if cooldown_ms <= 0:
         return True
     target_dir = data_dir or resolve_data_dir()
@@ -452,7 +451,6 @@ def check_and_update_cooldown(cooldown_ms: int, data_dir: Optional[Path] = None)
 
 
 def build_playback_command(audio_path: Path, volume: float = 0.8) -> Optional[List[str]]:
-    """Build cross-platform non-interactive playback command."""
     vol = max(0.0, min(1.0, float(volume)))
     system = platform.system().lower()
     path_str = str(audio_path)
@@ -494,7 +492,6 @@ def build_playback_command(audio_path: Path, volume: float = 0.8) -> Optional[Li
 
 
 def play_audio_file(audio_path: Path, volume: float = 0.8, blocking: bool = False) -> bool:
-    """Play an audio file (non-blocking by default for zero hook latency)."""
     if not audio_path or not audio_path.is_file():
         return False
     if os.environ.get("CHIME_STUDIO_DRY_RUN") == "1":
@@ -535,3 +532,35 @@ def effective_event_volume(cfg: Dict[str, Any], event_name: str) -> float:
         except (TypeError, ValueError):
             pass
     return max(0.0, min(1.0, float(cfg.get("volume", 0.8))))
+
+
+__all__ = [
+    "DEFAULT_CONFIG",
+    "EVENT_META",
+    "MANIFEST_PATH",
+    "PLUGIN_ROOT",
+    "PRESETS",
+    "SOUNDS_DIR",
+    "SUPPORTED_AUDIO_EXTS",
+    "SUPPORTED_LANGS",
+    "build_playback_command",
+    "canonicalize_sound_spec",
+    "check_and_update_cooldown",
+    "config_path",
+    "custom_sounds_dir",
+    "effective_event_volume",
+    "event_label",
+    "import_custom_sound",
+    "list_custom_sounds",
+    "list_macos_system_sounds",
+    "load_builtin_manifest",
+    "load_config",
+    "play_audio_file",
+    "preset_info",
+    "remove_custom_sound",
+    "resolve_data_dir",
+    "resolve_lang",
+    "resolve_sound_spec",
+    "save_config",
+    "sound_info",
+]

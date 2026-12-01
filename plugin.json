@@ -2,13 +2,13 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "chime-studio",
   "displayName": "Chime Studio",
-  "version": "1.0.0",
-  "description": "Add, preview, replace, and customize notification sounds for question prompts, task completions, errors, and shell commands with 16 built-in popular chimes.",
+  "version": "1.1.0",
+  "description": "Add, preview, replace, and customize notification sounds for question prompts, task completions, errors, and shell commands with 16 built-in chimes and 9 languages.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "查看当前 Chime Studio 提示音配置并试听热门音效",
-    "把任务完成音效切换成复古游戏主题，并试听一下效果",
-    "导入我本地的音频文件替换弹出提问选项的提示音"
+    "Show my Chime Studio sound status and preview popular chimes",
+    "Switch to the retro-arcade sound theme and preview it",
+    "Import my local audio file and bind it to question prompts"
   ],
   "author": {
     "name": "guogxy",
@@ -23,6 +23,7 @@
     "chime",
     "audio",
     "hooks",
-    "alerts"
+    "alerts",
+    "multilingual"
   ]
 }
