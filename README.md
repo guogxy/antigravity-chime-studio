@@ -20,6 +20,10 @@
   <a href="docs/README.ko.md">한국어</a>
 </p>
 
+<p align="center">
+  <a href="https://guogxy.github.io/antigravity-chime-studio/?lang=en"><strong>🌐 Interactive 9-Language Website &amp; Live Soundboard →</strong></a>
+</p>
+
 ---
 
 ## Why Chime Studio?

@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chime Studio — Custom Notification Sounds for Antigravity</title>
+<meta name="description" content="Customizable notification chimes, 16 built-in popular sounds, 6 one-click themes, and custom MP3/WAV support for Google Antigravity." />
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+<meta property="og:title" content="Chime Studio — Custom Notification Sounds for Antigravity" />
+<meta property="og:image" content="https://guogxy.github.io/antigravity-chime-studio/assets/social-preview.png" />
+<style>
+:root {
+  --bg: #070b16;
+  --bg-glow: radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.25), transparent 44%),
+             radial-gradient(circle at 82% 20%, rgba(6, 182, 212, 0.22), transparent 46%),
+             linear-gradient(160deg, #070b16 0%, #0d1428 55%, #091221 100%);
+  --surface: rgba(15, 23, 42, 0.78);
+  --surface-alt: rgba(30, 41, 59, 0.56);
+  --text: #f8fafc;
+  --muted: #cbd5e1;
+  --subtle: #94a3b8;
+  --border: rgba(148, 163, 184, 0.2);
+  --accent: #6366f1;
+  --cyan: #22d3ee;
+  --accent-soft: rgba(99, 102, 241, 0.18);
+  --shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+[data-theme="light"] {
+  --bg: #f4f7fc;
+  --bg-glow: radial-gradient(circle at 16% 10%, rgba(165, 243, 252, 0.42), transparent 45%),
+             radial-gradient(circle at 84% 14%, rgba(196, 181, 253, 0.34), transparent 48%),
+             linear-gradient(160deg, #f6f9ff 0%, #f8faff 55%, #eef4fc 100%);
+  --surface: rgba(255, 255, 255, 0.84);
+  --surface-alt: rgba(241, 245, 255, 0.82);
+  --text: #0f172a;
+  --muted: #334155;
+  --subtle: #64748b;
+  --border: rgba(99, 102, 241, 0.16);
+  --accent: #4f46e5;
+  --cyan: #0891b2;
+  --accent-soft: rgba(79, 70, 229, 0.11);
+  --shadow: 0 18px 46px rgba(79, 70, 229, 0.10);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif;
+  background: var(--bg-glow);
+  background-attachment: fixed;
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  backdrop-filter: blur(18px) saturate(160%);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-in {
+  max-width: 1120px; margin: 0 auto; padding: 10px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  text-decoration: none; color: var(--text); font-weight: 800; font-size: 16px;
+}
+.brand img { width: 30px; height: 30px; border-radius: 8px; }
+.lang-bar {
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+}
+.lang-btn {
+  border: 1px solid transparent; background: transparent; color: var(--subtle);
+  font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 7px; cursor: pointer;
+  transition: all 150ms ease;
+}
+.lang-btn:hover { color: var(--text); background: var(--surface-alt); }
+.lang-btn.active {
+  color: #fff; background: linear-gradient(135deg, var(--accent), var(--cyan));
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+}
+.nav-tools { display: flex; align-items: center; gap: 8px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-alt); color: var(--text); font-size: 13px; font-weight: 600;
+  text-decoration: none; cursor: pointer; transition: all 160ms ease;
+}
+.btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+.btn.primary {
+  background: linear-gradient(135deg, #4f46e5, #06b6d4); color: #fff; border-color: transparent;
+  box-shadow: 0 10px 26px rgba(79, 70, 229, 0.32);
+}
+.wrap { max-width: 1120px; margin: 0 auto; padding: 44px 20px 80px; }
+.hero {
+  display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 36px; align-items: center;
+  margin-bottom: 56px;
+}
+@media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
+  border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--border);
+  color: var(--cyan); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  margin-bottom: 18px;
+}
+.hero h1 { font-size: clamp(34px, 5vw, 54px); font-weight: 850; letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 16px; }
+.hero p.lead { font-size: 17px; color: var(--muted); margin-bottom: 24px; max-width: 600px; }
+.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; }
+.install-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 16px; box-shadow: var(--shadow); backdrop-filter: blur(14px);
+}
+.install-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.itab {
+  border: 1px solid var(--border); background: transparent; color: var(--subtle);
+  padding: 4px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.itab.active { background: var(--accent-soft); color: var(--text); border-color: var(--accent); }
+.cmd-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: rgba(2, 6, 23, 0.65); color: #e2e8f0; border: 1px solid var(--border);
+  border-radius: 10px; padding: 11px 14px; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px;
+  overflow-x: auto;
+}
+[data-theme="light"] .cmd-row { background: #0f172a; color: #f8fafc; }
+.copy-btn {
+  flex-shrink: 0; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1);
+  color: #fff; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 7px; cursor: pointer;
+}
+.copy-btn:hover { background: var(--accent); border-color: transparent; }
+
+.hero-visual {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+  padding: 20px; box-shadow: var(--shadow); backdrop-filter: blur(16px);
+}
+.hero-visual img { width: 100%; border-radius: 14px; display: block; border: 1px solid var(--border); }
+
+.section { margin-top: 56px; }
+.section-head {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+  flex-wrap: wrap; margin-bottom: 20px;
+}
+.section h2 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+.section-sub { color: var(--subtle); font-size: 14px; margin-top: 4px; }
+
+.vol-ctrl {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
+  border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 12.5px; color: var(--muted);
+}
+.sound-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(248px, 1fr)); gap: 12px;
+}
+.sound-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 16px; border-radius: 14px; background: var(--surface);
+  border: 1px solid var(--border); cursor: pointer; transition: all 160ms ease;
+  text-align: left; color: var(--text); width: 100%;
+}
+.sound-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.sound-card.playing {
+  border-color: var(--cyan);
+  background: linear-gradient(135deg, rgba(79,70,229,0.22), rgba(6,182,212,0.16));
+  box-shadow: 0 10px 28px rgba(6, 182, 212, 0.22);
+}
+.play-ico {
+  width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+  background: var(--accent-soft); color: var(--cyan);
+  display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700;
+}
+.sound-card.playing .play-ico { background: linear-gradient(135deg, #4f46e5, #06b6d4); color: #fff; }
+.sc-info { min-width: 0; flex: 1; }
+.sc-name { font-weight: 700; font-size: 14px; }
+.sc-id { font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: var(--subtle); }
+.sc-desc { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 18px 20px; backdrop-filter: blur(12px);
+}
+.card h3 { font-size: 16px; font-weight: 750; margin-bottom: 6px; }
+.card p { font-size: 13.5px; color: var(--muted); }
+.pill-tag {
+  display: inline-block; font-family: ui-monospace, Menlo, monospace; font-size: 11px;
+  padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--cyan); margin-top: 8px;
+}
+
+footer {
+  margin-top: 68px; padding-top: 24px; border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  font-size: 13px; color: var(--subtle);
+}
+footer a { color: var(--muted); text-decoration: none; }
+footer a:hover { color: var(--cyan); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#">
+      <img src="assets/logo.svg" alt="Chime Studio" />
+      <span>Chime Studio</span>
+    </a>
+    <nav class="lang-bar" id="langBar" aria-label="Language"></nav>
+    <div class="nav-tools">
+      <button class="btn" id="themeBtn" type="button">☀ / ☾</button>
+      <a class="btn" href="https://github.com/guogxy/antigravity-chime-studio" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow" data-i18n="eyebrow"></div>
+      <h1 data-i18n="heroTitle"></h1>
+      <p class="lead" data-i18n="heroSub"></p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#soundboard" data-i18n="ctaPreview"></a>
+        <a class="btn" href="https://github.com/guogxy/antigravity-chime-studio" target="_blank" rel="noopener" data-i18n="ctaGithub"></a>
+      </div>
+      <div class="install-card">
+        <div class="install-tabs" id="installTabs">
+          <button class="itab active" data-cmd="curl" type="button" data-i18n="tabOneLine"></button>
+          <button class="itab" data-cmd="agy" type="button">Antigravity CLI</button>
+          <button class="itab" data-cmd="clone" type="button">Git Clone</button>
+        </div>
+        <div class="cmd-row">
+          <code id="installCmd"></code>
+          <button class="copy-btn" id="copyCmdBtn" type="button" data-i18n="copy"></button>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <img src="assets/social-preview.png" alt="Chime Studio Preview" />
+    </div>
+  </section>
+
+  <section class="section" id="soundboard">
+    <div class="section-head">
+      <div>
+        <h2 data-i18n="sbTitle"></h2>
+        <p class="section-sub" data-i18n="sbSub"></p>
+      </div>
+      <label class="vol-ctrl">
+        <span data-i18n="volume"></span>
+        <input id="volSlider" type="range" min="0" max="100" value="80" />
+        <span id="volVal">80%</span>
+      </label>
+    </div>
+    <div class="sound-grid" id="soundGrid"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <h2 data-i18n="featTitle"></h2>
+        <p class="section-sub" data-i18n="featSub"></p>
+      </div>
+    </div>
+    <div class="grid-3" id="featGrid"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <h2 data-i18n="themeTitle"></h2>
+        <p class="section-sub" data-i18n="themeSub"></p>
+      </div>
+    </div>
+    <div class="grid-3" id="presetGrid"></div>
+  </section>
+
+  <footer>
+    <span>Chime Studio · MIT License · Zero Dependencies</span>
+    <div style="display:flex;gap:16px">
+      <a href="https://github.com/guogxy/antigravity-chime-studio" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/guogxy/antigravity-chime-studio/issues" target="_blank" rel="noopener">Issues</a>
+    </div>
+  </footer>
+</main>
+
+<script>
+const LANGS = [
+  ['zh', '简体中文'], ['en', 'English'], ['fr', 'Français'],
+  ['it', 'Italiano'], ['es', 'Español'], ['de', 'Deutsch'],
+  ['ru', 'Русский'], ['ja', '日本語'], ['ko', '한국어']
+];
+
+const COMMANDS = {
+  curl: 'curl -fsSL https://raw.githubusercontent.com/guogxy/antigravity-chime-studio/main/install.sh | bash',
+  agy: 'git clone https://github.com/guogxy/antigravity-chime-studio.git && agy plugin install ./antigravity-chime-studio',
+  clone: 'git clone https://github.com/guogxy/antigravity-chime-studio.git ~/.gemini/config/plugins/chime-studio'
+};
+
+const SOUNDS = [
+  ['crystal-chime', { zh:'水晶风铃', en:'Crystal Chime', fr:'Carillon Cristal', it:'Campanello Cristallo', es:'Campana de Cristal', de:'Kristall-Klang', ru:'Хрустальный звон', ja:'クリスタルチャイム', ko:'크리스탈 차임' }, 'Minimal'],
+  ['tri-tone', { zh:'经典三全音', en:'Classic Tri-Tone', fr:'Tri-Ton Classique', it:'Tri-Tono Classico', es:'Tri-Tono Clásico', de:'Klassischer Dreiklang', ru:'Классический тритон', ja:'トライトーン', ko:'클래식 트라이톤' }, 'Classic'],
+  ['bubble-pop', { zh:'泡泡波普', en:'Bubble Pop', fr:'Bulle Pop', it:'Bolla Pop', es:'Burbuja Pop', de:'Blasen-Pop', ru:'Пузырёк Поп', ja:'バブルポップ', ko:'버블 팝' }, 'Social'],
+  ['slack-knock', { zh:'轻快敲击', en:'Workspace Knock', fr:'Toc Boisé', it:'Tocco Legnoso', es:'Toque de Oficina', de:'Büro-Klopfen', ru:'Рабочий стук', ja:'ノック音', ko:'워크스페이스 노크' }, 'Office'],
+  ['discord-ping', { zh:'开黑叮咚', en:'Chat Ping', fr:'Ping Chat', it:'Ping Chat', es:'Ping de Chat', de:'Chat-Ping', ru:'Чат-пинг', ja:'チャットピング', ko:'채팅 핑' }, 'Social'],
+  ['wechat-drop', { zh:'清脆水滴', en:'Water Drop', fr:"Goutte d'Eau", it:"Goccia d'Acqua", es:'Gota de Agua', de:'Wassertropfen', ru:'Капля воды', ja:'ウォータードロップ', ko:'물방울 소리' }, 'Social'],
+  ['coin-collect', { zh:'复古金币', en:'Retro Coin', fr:'Pièce Rétro', it:'Moneta Retrò', es:'Moneda Retro', de:'Retro-Münze', ru:'Ретро-монетка', ja:'レトロコイン', ko:'레트로 코인' }, 'Gaming'],
+  ['level-up', { zh:'任务升级', en:'Level Up', fr:'Niveau Supérieur', it:'Level Up', es:'Subir de Nivel', de:'Level-Up', ru:'Повышение уровня', ja:'レベルアップ', ko:'레벨 업' }, 'Gaming'],
+  ['zelda-chime', { zh:'秘宝发现', en:'Secret Chime', fr:'Découverte Secrète', it:'Scoperta Segreta', es:'Hallazgo Secreto', de:'Geheimnis-Klang', ru:'Находка секрета', ja:'シークレット発見', ko:'비밀 발견' }, 'Gaming'],
+  ['cyber-pulse', { zh:'赛博脉冲', en:'Cyber Pulse', fr:'Impulsion Cyber', it:'Impulso Cyber', es:'Pulso Cyber', de:'Cyber-Puls', ru:'Кибер-импульс', ja:'サイバーパルス', ko:'사이버 펄스' }, 'Sci-Fi'],
+  ['lofi-chord', { zh:'Lo-Fi 电钢', en:'Lo-Fi Rhodes', fr:'Rhodes Lo-Fi', it:'Rhodes Lo-Fi', es:'Rhodes Lo-Fi', de:'Lo-Fi Rhodes', ru:'Lo-Fi Родес', ja:'Lo-Fi エレピ', ko:'Lo-Fi 로즈' }, 'Focus'],
+  ['zen-bowl', { zh:'禅意颂钵', en:'Zen Bowl', fr:'Bol Zen', it:'Campana Zen', es:'Cuenco Zen', de:'Zen-Klangschale', ru:'Дзен-чаша', ja:'禅ボウル', ko:'젠 싱잉볼' }, 'Focus'],
+  ['marimba-ding', { zh:'木琴叮当', en:'Marimba Ding', fr:'Marimba Doux', it:'Marimba Morbida', es:'Marimba Suave', de:'Marimba-Klang', ru:'Маримба', ja:'マリンバ', ko:'마림바 딩' }, 'Office'],
+  ['mech-click', { zh:'机械轴轻响', en:'Mech Click', fr:'Clic Mécanique', it:'Clic Meccanico', es:'Clic Mecánico', de:'Mechanischer Klick', ru:'Механический клик', ja:'メカニカル音', ko:'기계식 클릭' }, 'Tactile'],
+  ['radar-ping', { zh:'声呐雷达', en:'Radar Ping', fr:'Ping Radar', it:'Ping Radar', es:'Ping de Radar', de:'Radar-Ping', ru:'Радарный пинг', ja:'レーダーピング', ko:'레이더 핑' }, 'Alert'],
+  ['soft-alert', { zh:'柔和警示', en:'Soft Alert', fr:'Alerte Douce', it:'Avviso Morbido', es:'Alerta Suave', de:'Sanfte Warnung', ru:'Мягкая тревога', ja:'ソフトアラート', ko:'소프트 알림' }, 'Error']
+];
+
+const I18N = {
+  zh: {
+    eyebrow: '开源 · Google Antigravity 插件',
+    heroTitle: '让 Antigravity 的每次提问与完工都有清脆回响',
+    heroSub: '即使正停留在当前对话页面也能可靠响铃。内置 16 款无版权热门音效、6 套一键主题包，支持自由导入任意本地 MP3 / WAV 替换全部 Antigravity 通知声音。',
+    ctaPreview: '▶ 在线试听 16 款音效',
+    ctaGithub: '查看 GitHub 源码',
+    tabOneLine: '一键安装（推荐）',
+    copy: '复制', copied: '已复制 ✓',
+    sbTitle: '16 款内置热门音效（点击立即试听）',
+    sbSub: '44.1 kHz 立体声原创合成 WAV，零版权风险，下载即用',
+    volume: '试听音量',
+    featTitle: '核心能力',
+    featSub: '零依赖纯 Python 3 驱动，支持 macOS / Linux / Windows',
+    feats: [
+      ['随时响铃不漏提醒', '通过生命周期 Hook 精准触发：弹出提问选项、任务完成、报错中断、终端命令前均可独立开关与调音量。'],
+      ['100% 自定义音频', '一条命令导入任意本地 .mp3 / .wav / .m4a / .aiff 文件，支持一键替换全部通知音（set all / import --bind all）。'],
+      ['对话即配置（/chime-studio）', '内置 9 语种 Skill，在 Antigravity 对话里直接说“换成复古金币”“把音量调到 60%”即可生效。']
+    ],
+    themeTitle: '6 套一键热门主题包',
+    themeSub: '一条命令整套切换风格，自动持久化保存',
+    presets: [
+      ['apple-clean', '果味极简（默认）', '提问 bubble-pop · 完成 crystal-chime · 报错 soft-alert'],
+      ['retro-arcade', '复古游戏机', '提问 coin-collect · 完成 level-up · 命令 mech-click'],
+      ['social-hot', '热门社交风', '提问 discord-ping · 完成 wechat-drop · 命令 slack-knock'],
+      ['cyber-neon', '赛博科技感', '提问 radar-ping · 完成 cyber-pulse · 命令 mech-click'],
+      ['zen-focus', '禅意专注', '提问 marimba-ding · 完成 zen-bowl · 新会话 lofi-chord'],
+      ['macos-native', 'macOS 系统原声', '直接调用系统内置 sys:Ping · sys:Glass · sys:Basso']
+    ]
+  },
+  en: {
+    eyebrow: 'Open Source · Google Antigravity Plugin',
+    heroTitle: 'Never miss an AI question prompt or finished task again',
+    heroSub: 'Always audible—even when you are viewing the active conversation. Ships with 16 royalty-free popular chimes, 6 sound themes, and custom MP3/WAV import to replace all Antigravity alerts.',
+    ctaPreview: '▶ Preview All 16 Chimes',
+    ctaGithub: 'View on GitHub',
+    tabOneLine: 'One-Line Install',
+    copy: 'Copy', copied: 'Copied ✓',
+    sbTitle: '16 Built-in Popular Chimes (Click to Preview Live)',
+    sbSub: 'Crisp 44.1 kHz stereo synthesized WAVs, 100% royalty-free, 1.8 MB total',
+    volume: 'Volume',
+    featTitle: 'Built for Daily Flow',
+    featSub: 'Zero runtime dependencies · Pure Python 3 · macOS / Linux / Windows',
+    feats: [
+      ['Always Audible When Needed', 'Lifecycle hooks chime on question prompts, task completions, errors, or shell commands—even with the chat open in front of you.'],
+      ['Import Any Custom Audio', 'Bring your own .mp3, .wav, .m4a, or .aiff files and replace single events or every notification at once (`import --bind all`).'],
+      ['Manage in Chat (/chime-studio)', 'Includes a 9-language skill: just tell Antigravity "switch to retro-arcade" or "set volume to 60%".']
+    ],
+    themeTitle: '6 One-Click Sound Themes',
+    themeSub: 'Switch your entire vibe with a single command',
+    presets: [
+      ['apple-clean', 'Apple Clean (Default)', 'Ask bubble-pop · Done crystal-chime · Error soft-alert'],
+      ['retro-arcade', 'Retro Arcade', 'Ask coin-collect · Done level-up · Command mech-click'],
+      ['social-hot', 'Popular Chat', 'Ask discord-ping · Done wechat-drop · Command slack-knock'],
+      ['cyber-neon', 'Cyber Neon', 'Ask radar-ping · Done cyber-pulse · Command mech-click'],
+      ['zen-focus', 'Zen Focus', 'Ask marimba-ding · Done zen-bowl · Start lofi-chord'],
+      ['macos-native', 'macOS Native', 'Native system chimes: sys:Ping · sys:Glass · sys:Basso']
+    ]
+  },
+  fr: {
+    eyebrow: 'Open Source · Plugin Google Antigravity',
+    heroTitle: 'Ne manquez plus aucune question IA ni fin de tâche',
+    heroSub: 'Toujours audible, même lorsque la conversation est ouverte devant vous. 16 sons populaires intégrés, 6 thèmes et import MP3 / WAV personnalisé.',
+    ctaPreview: '▶ Écouter les 16 sons', ctaGithub: 'Voir sur GitHub', tabOneLine: 'Installation rapide',
+    copy: 'Copier', copied: 'Copié ✓', sbTitle: '16 sons populaires intégrés (cliquez pour écouter)',
+    sbSub: 'WAV stéréo 44,1 kHz libres de droits, 1,8 Mo au total', volume: 'Volume',
+    featTitle: 'Fonctionnalités clés', featSub: 'Zéro dépendance · Python 3 · macOS / Linux / Windows',
+    feats: [
+      ['Toujours audible', 'Déclenché par hooks sur les questions interactives, fins de tâche, erreurs ou commandes shell.'],
+      ['Audio 100 % personnalisé', 'Importez vos fichiers .mp3, .wav, .m4a ou .aiff pour remplacer n’importe quelle alerte en une commande.'],
+      ['Gestion dans le chat', 'Skill intégré en 9 langues : demandez simplement à Antigravity de changer de thème ou de volume.']
+    ],
+    themeTitle: '6 thèmes sonores en un clic', themeSub: 'Changez toute l’ambiance sonore instantanément',
+    presets: [
+      ['apple-clean', 'Épuré Moderne', 'bubble-pop · crystal-chime · soft-alert'],
+      ['retro-arcade', 'Arcade Rétro', 'coin-collect · level-up · mech-click'],
+      ['social-hot', 'Messagerie Populaire', 'discord-ping · wechat-drop · slack-knock'],
+      ['cyber-neon', 'Cyber Néon', 'radar-ping · cyber-pulse · mech-click'],
+      ['zen-focus', 'Focus Zen', 'marimba-ding · zen-bowl · lofi-chord'],
+      ['macos-native', 'Natif macOS', 'sys:Ping · sys:Glass · sys:Basso']
+    ]
+  },
+  it: {
+    eyebrow: 'Open Source · Plugin Google Antigravity',
+    heroTitle: 'Non perdere mai più una domanda IA o un task completato',
+    heroSub: 'Sempre udibile anche mentre guardi la chat attiva. 16 suoni popolari integrati, 6 temi e importazione di qualsiasi file MP3 / WAV.',
+    ctaPreview: '▶ Ascolta i 16 suoni', ctaGithub: 'Vedi su GitHub', tabOneLine: 'Installazione rapida',
+    copy: 'Copia', copied: 'Copiato ✓', sbTitle: '16 suoni popolari integrati (clicca per ascoltare)',
+    sbSub: 'WAV stereo 44,1 kHz royalty-free, solo 1,8 MB', volume: 'Volume',
+    featTitle: 'Funzionalità principali', featSub: 'Zero dipendenze · Python 3 · macOS / Linux / Windows',
+    feats: [
+      ['Sempre udibile', 'Hook dedicati per domande interattive, fine attività, errori e comandi terminale.'],
+      ['Audio 100% personalizzato', 'Importa i tuoi file .mp3, .wav, .m4a o .aiff per sostituire tutti gli avvisi in un comando.'],
+      ['Gestione in chat', 'Skill in 9 lingue integrata: chiedi direttamente ad Antigravity di cambiare tema o volume.']
+    ],
+    themeTitle: '6 temi sonori rapidi', themeSub: 'Cambia stile sonoro con un solo comando',
+    presets: [
+      ['apple-clean', 'Pulito Moderno', 'bubble-pop · crystal-chime · soft-alert'],
+      ['retro-arcade', 'Arcade Retrò', 'coin-collect · level-up · mech-click'],
+      ['social-hot', 'Chat Popolari', 'discord-ping · wechat-drop · slack-knock'],
+      ['cyber-neon', 'Cyber Neon', 'radar-ping · cyber-pulse · mech-click'],
+      ['zen-focus', 'Focus Zen', 'marimba-ding · zen-bowl · lofi-chord'],
+      ['macos-native', 'Nativo macOS', 'sys:Ping · sys:Glass · sys:Basso']
+    ]
+  },
+  es: {
+    eyebrow: 'Open Source · Plugin Google Antigravity',
+    heroTitle: 'No te pierdas nunca una pregunta de IA ni una tarea terminada',
+    heroSub: 'Suena siempre, incluso con el chat abierto frente a ti. Incluye 16 sonidos populares, 6 temas e importación de archivos MP3 / WAV propios.',
+    ctaPreview: '▶ Probar los 16 sonidos', ctaGithub: 'Ver en GitHub', tabOneLine: 'Instalación rápida',
+    copy: 'Copiar', copied: 'Copiado ✓', sbTitle: '16 sonidos populares integrados (clic para escuchar)',
+    sbSub: 'WAV estéreo de 44,1 kHz libres de derechos, 1,8 MB en total', volume: 'Volumen',
+    featTitle: 'Características clave', featSub: 'Cero dependencias · Python 3 · macOS / Linux / Windows',
+    feats: [
+      ['Siempre audible', 'Hooks para preguntas interactivas, tareas terminadas, errores y comandos shell.'],
+      ['Audio 100 % personalizable', 'Importa tus propios .mp3, .wav, .m4a o .aiff y reemplaza todas las alertas de una vez.'],
+      ['Control desde el chat', 'Skill en 9 idiomas integrada: pide a Antigravity cambiar el tema o el volumen al instante.']
+    ],
+    themeTitle: '6 temas de sonido en un clic', themeSub: 'Cambia todo el ambiente con un comando',
+    presets: [
+      ['apple-clean', 'Minimalista Limpio', 'bubble-pop · crystal-chime · soft-alert'],
+      ['retro-arcade', 'Arcade Retro', 'coin-collect · level-up · mech-click'],
+      ['social-hot', 'Chat Popular', 'discord-ping · wechat-drop · slack-knock'],
+      ['cyber-neon', 'Cyber Neón', 'radar-ping · cyber-pulse · mech-click'],
+      ['zen-focus', 'Enfoque Zen', 'marimba-ding · zen-bowl · lofi-chord'],
+      ['macos-native', 'Nativo macOS', 'sys:Ping · sys:Glass · sys:Basso']
+    ]
+  },
+  de: {
+    eyebrow: 'Open Source · Google Antigravity Plugin',
+    heroTitle: 'Verpasse nie wieder KI-Rückfragen oder fertige Aufgaben',
+    heroSub: 'Immer hörbar – auch wenn der aktive Chat geöffnet ist. 16 beliebte Klänge, 6 Themen und eigener MP3/WAV-Import für alle Antigravity-Benachrichtigungen.',
+    ctaPreview: '▶ Alle 16 Klänge anhören', ctaGithub: 'Auf GitHub ansehen', tabOneLine: 'Schnellinstallation',
+    copy: 'Kopieren', copied: 'Kopiert ✓', sbTitle: '16 beliebte Klänge (zum Probehören klicken)',
+    sbSub: 'Lizenzfreie 44,1-kHz-Stereo-WAVs, insgesamt 1,8 MB', volume: 'Lautstärke',
+    featTitle: 'Kernfunktionen', featSub: 'Keine Abhängigkeiten · Python 3 · macOS / Linux / Windows',
+    feats: [
+      ['Zuverlässig hörbar', 'Lifecycle-Hooks für Rückfragen, abgeschlossene Aufgaben, Fehler und Shell-Befehle.'],
+      ['Eigene Audiodateien', 'Importiere beliebige .mp3-, .wav-, .m4a- oder .aiff-Dateien und ersetze alle Töne auf einmal.'],
+      ['Steuerung per Chat', 'Integrierter 9-Sprachen-Skill: sag Antigravity einfach „Wechsle zu retro-arcade“.']
+    ],
+    themeTitle: '6 Klang-Themen per Klick', themeSub: 'Kompletter Klangwechsel mit einem Befehl',
+    presets: [
+      ['apple-clean', 'Modern & Klar', 'bubble-pop · crystal-chime · soft-alert'],
+      ['retro-arcade', 'Retro-Arcade', 'coin-collect · level-up · mech-click'],
+      ['social-hot', 'Beliebter Chat', 'discord-ping · wechat-drop · slack-knock'],
+      ['cyber-neon', 'Cyber-Neon', 'radar-ping · cyber-pulse · mech-click'],
+      ['zen-focus', 'Zen-Fokus', 'marimba-ding · zen-bowl · lofi-chord'],
+      ['macos-native', 'macOS Nativ', 'sys:Ping · sys:Glass · sys:Basso']
+    ]
+  },
+  ru: {
+    eyebrow: 'Open Source · Плагин Google Antigravity',
+    heroTitle: 'Никогда не пропускайте вопросы ИИ и завершённые задачи',
+    heroSub: 'Звук срабатывает даже при открытом чате. 16 популярных эффектов, 6 готовых тем и импорт любых MP3 / WAV для замены всех уведомлений Antigravity.',
+    ctaPreview: '▶ Прослушать 16 звуков', ctaGithub: 'Открыть GitHub', tabOneLine: 'Быстрая установка',
+    copy: 'Копировать', copied: 'Скопировано ✓', sbTitle: '16 встроенных популярных звуков (нажмите для прослушивания)',
+    sbSub: 'Стерео WAV 44,1 кГц без лицензионных ограничений, всего 1,8 МБ', volume: 'Громкость',
+    featTitle: 'Возможности', featSub: 'Без зависимостей · Python 3 · macOS / Linux / Windows',
+    feats: [
+      ['Всегда слышно', 'Хуки для всплывающих вопросов, завершения задач, ошибок и команд терминала.'],
+      ['Свои аудиофайлы', 'Импортируйте любые .mp3, .wav, .m4a или .aiff и замените сразу все сигналы одной командой.'],
+      ['Управление в чате', 'Встроенный навык на 9 языках: просто попросите Antigravity сменить тему или громкость.']
+    ],
+    themeTitle: '6 готовых звуковых тем', themeSub: 'Мгновенная смена всех звуков одной командой',
+    presets: [
+      ['apple-clean', 'Чистый минимализм', 'bubble-pop · crystal-chime · soft-alert'],
+      ['retro-arcade', 'Ретро-аркада', 'coin-collect · level-up · mech-click'],
+      ['social-hot', 'Мессенджеры', 'discord-ping · wechat-drop · slack-knock'],
+      ['cyber-neon', 'Кибер-неон', 'radar-ping · cyber-pulse · mech-click'],
+      ['zen-focus', 'Дзен-фокус', 'marimba-ding · zen-bowl · lofi-chord'],
+      ['macos-native', 'Системные macOS', 'sys:Ping · sys:Glass · sys:Basso']
+    ]
+  },
+  ja: {
+    eyebrow: 'オープンソース · Google Antigravity プラグイン',
+    heroTitle: 'AI の質問カードもタスク完了も、もう聞き逃さない',
+    heroSub: '会話画面を開いたままでも確実に通知音が鳴ります。16 種類の人気効果音、6 つのテーマ、MP3 / WAV カスタム音声インポートを完全内蔵。',
+    ctaPreview: '▶ 16 種の効果音を試聴', ctaGithub: 'GitHub を見る', tabOneLine: 'ワンライナー導入',
+    copy: 'コピー', copied: '完了 ✓', sbTitle: '16 種類の内蔵人気サウンド（クリックで即試聴）',
+    sbSub: '44.1 kHz ステレオ WAV、ロイヤリティフリー、合計わずか 1.8 MB', volume: '音量',
+    featTitle: '主な機能', featSub: '外部依存ゼロ · Python 3 のみ · macOS / Linux / Windows',
+    feats: [
+      ['確実に鳴る通知フック', '質問プロンプト、タスク完了、エラー停止、コマンド実行前を個別にオン/オフ・音量設定可能。'],
+      ['完全カスタム音声対応', '手元の .mp3 / .wav / .m4a / .aiff を取り込み、全通知音を一括置換（import --bind all）可能。'],
+      ['チャットで簡単設定', '9 言語 Skill 内蔵。Antigravity に話しかけるだけでテーマ変更や音量調整が完了します。']
+    ],
+    themeTitle: '6 つのワンクリックテーマ', themeSub: 'コマンド 1 つで通知音の雰囲気をまるごと切替',
+    presets: [
+      ['apple-clean', 'モダンミニマル', 'bubble-pop · crystal-chime · soft-alert'],
+      ['retro-arcade', 'レトロアーケード', 'coin-collect · level-up · mech-click'],
+      ['social-hot', '人気チャット風', 'discord-ping · wechat-drop · slack-knock'],
+      ['cyber-neon', 'サイバーネオン', 'radar-ping · cyber-pulse · mech-click'],
+      ['zen-focus', '禅フォーカス', 'marimba-ding · zen-bowl · lofi-chord'],
+      ['macos-native', 'macOS 標準', 'sys:Ping · sys:Glass · sys:Basso']
+    ]
+  },
+  ko: {
+    eyebrow: '오픈소스 · Google Antigravity 플러그인',
+    heroTitle: 'AI 질문 선택지와 작업 완료 알림을 절대 놓치지 마세요',
+    heroSub: '대화창을 보고 있을 때도 확실히 울립니다. 인기 효과음 16종, 원클릭 테마 6종, 로컬 MP3/WAV 커스텀 오디오 가져오기까지 모두 지원합니다.',
+    ctaPreview: '▶ 16종 효과음 바로 듣기', ctaGithub: 'GitHub 보기', tabOneLine: '원라인 설치',
+    copy: '복사', copied: '복사됨 ✓', sbTitle: '내장 인기 효과음 16종 (클릭해서 바로 미리듣기)',
+    sbSub: '44.1 kHz 스테레오 WAV, 저작권 걱정 없음, 총 1.8 MB', volume: '볼륨',
+    featTitle: '핵심 기능', featSub: '의존성 제로 · 순수 Python 3 · macOS / Linux / Windows',
+    feats: [
+      ['놓치지 않는 라이프사이클 Hook', '질문 프롬프트, 작업 완료, 오류 중단, 명령 실행 전 알림을 개별 설정할 수 있습니다.'],
+      ['100% 커스텀 오디오 교체', '.mp3, .wav, .m4a, .aiff 파일을 가져와 한 번에 모든 알림음을 바꿀 수 있습니다.'],
+      ['채팅으로 간편 제어', '9개 언어 Skill 내장: Antigravity에게 말만 걸면 테마와 볼륨을 즉시 바꿉니다.']
+    ],
+    themeTitle: '6종 원클릭 사운드 테마', themeSub: '명령 한 줄로 분위기 전체 전환',
+    presets: [
+      ['apple-clean', '모던 미니멀', 'bubble-pop · crystal-chime · soft-alert'],
+      ['retro-arcade', '레트로 아케이드', 'coin-collect · level-up · mech-click'],
+      ['social-hot', '인기 메신저', 'discord-ping · wechat-drop · slack-knock'],
+      ['cyber-neon', '사이버 네온', 'radar-ping · cyber-pulse · mech-click'],
+      ['zen-focus', '젠 포커스', 'marimba-ding · zen-bowl · lofi-chord'],
+      ['macos-native', 'macOS 기본', 'sys:Ping · sys:Glass · sys:Basso']
+    ]
+  }
+};
+
+let currentLang = 'en';
+let currentCmd = 'curl';
+let currentAudio = null;
+let playingId = null;
+
+function detectInitialLang() {
+  const p = new URLSearchParams(location.search).get('lang');
+  const saved = localStorage.getItem('chime_site_lang');
+  for (const raw of [p, saved, navigator.language]) {
+    if (!raw) continue;
+    const code = raw.toLowerCase().split(/[-_]/)[0];
+    if (I18N[code]) return code;
+  }
+  return 'en';
+}
+
+function renderLangBar() {
+  document.getElementById('langBar').innerHTML = LANGS.map(([code, label]) =>
+    `<button class="lang-btn ${code === currentLang ? 'active' : ''}" data-lang="${code}" type="button">${label}</button>`
+  ).join('');
+}
+
+function renderAll() {
+  const d = I18N[currentLang] || I18N.en;
+  document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : currentLang;
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const k = el.dataset.i18n;
+    if (d[k]) el.textContent = d[k];
+  });
+  document.getElementById('installCmd').textContent = COMMANDS[currentCmd];
+
+  document.getElementById('soundGrid').innerHTML = SOUNDS.map(([id, names, cat]) => `
+    <button class="sound-card ${playingId === id ? 'playing' : ''}" data-sound="${id}" type="button">
+      <div class="play-ico">${playingId === id ? '❚❚' : '▶'}</div>
+      <div class="sc-info">
+        <div class="sc-name">${names[currentLang] || names.en}</div>
+        <div class="sc-id">${id} · ${cat}</div>
+      </div>
+    </button>`).join('');
+
+  document.getElementById('featGrid').innerHTML = d.feats.map(([h, p]) => `
+    <div class="card"><h3>${h}</h3><p>${p}</p></div>`).join('');
+
+  document.getElementById('presetGrid').innerHTML = d.presets.map(([id, name, desc]) => `
+    <div class="card"><h3>${name}</h3><p>${desc}</p><span class="pill-tag">chime.py preset ${id}</span></div>`).join('');
+
+  renderLangBar();
+}
+
+function setLang(code) {
+  if (!I18N[code]) return;
+  currentLang = code;
+  localStorage.setItem('chime_site_lang', code);
+  const url = new URL(location.href);
+  url.searchParams.set('lang', code);
+  history.replaceState(null, '', url.toString());
+  renderAll();
+}
+
+function playSound(id) {
+  if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+  const audio = new Audio(`assets/sounds/${id}.wav`);
+  audio.volume = Number(document.getElementById('volSlider').value) / 100;
+  playingId = id;
+  currentAudio = audio;
+  renderAll();
+  audio.play().catch(() => {});
+  audio.onended = () => { if (playingId === id) { playingId = null; renderAll(); } };
+}
+
+document.addEventListener('click', (e) => {
+  const lb = e.target.closest('[data-lang]');
+  if (lb) { setLang(lb.dataset.lang); return; }
+  const sc = e.target.closest('[data-sound]');
+  if (sc) { playSound(sc.dataset.sound); return; }
+  const it = e.target.closest('[data-cmd]');
+  if (it) {
+    currentCmd = it.dataset.cmd;
+    document.querySelectorAll('.itab').forEach((b) => b.classList.toggle('active', b === it));
+    document.getElementById('installCmd').textContent = COMMANDS[currentCmd];
+  }
+});
+
+document.getElementById('copyCmdBtn').addEventListener('click', () => {
+  navigator.clipboard?.writeText(COMMANDS[currentCmd]).catch(() => {});
+  const btn = document.getElementById('copyCmdBtn');
+  btn.textContent = I18N[currentLang].copied;
+  setTimeout(() => { btn.textContent = I18N[currentLang].copy; }, 1400);
+});
+
+document.getElementById('volSlider').addEventListener('input', (e) => {
+  document.getElementById('volVal').textContent = e.target.value + '%';
+  if (currentAudio) currentAudio.volume = Number(e.target.value) / 100;
+});
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('chime_site_theme', next);
+});
+
+const savedTheme = localStorage.getItem('chime_site_theme');
+if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+currentLang = detectInitialLang();
+renderAll();
+</script>
+</body>
+</html>

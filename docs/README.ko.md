@@ -20,6 +20,10 @@
   <strong>한국어</strong>
 </p>
 
+<p align="center">
+  <a href="https://guogxy.github.io/antigravity-chime-studio/?lang=ko"><strong>🌐 9개 언어 즉시 전환 공식 웹사이트 &amp; 실시간 사운드보드 →</strong></a>
+</p>
+
 ---
 
 ## 왜 Chime Studio인가요?
